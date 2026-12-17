@@ -1,0 +1,17 @@
+services:
+  mongo:
+    image: mongo:7
+    volumes: [mongo-data:/data/db]
+  server:
+    build: ./server
+    environment:
+      MONGO_URI: mongodb://mongo:27017/incidentdesk
+      JWT_SECRET: ${JWT_SECRET:-change-me-to-a-long-random-string}
+      CLIENT_ORIGIN: http://localhost:8080
+    depends_on: [mongo]
+  client:
+    build: ./client
+    ports: ["8080:80"]
+    depends_on: [server]
+volumes:
+  mongo-data:
