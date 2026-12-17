@@ -6,6 +6,8 @@ import Incidents from './pages/Incidents.jsx';
 import IncidentDetail from './pages/IncidentDetail.jsx';
 import { Runbooks, RunbookForm } from './pages/Runbooks.jsx';
 import SendAlert from './pages/SendAlert.jsx';
+import ApiKeys from './pages/ApiKeys.jsx';
+import Users from './pages/Users.jsx';
 
 function Layout() {
   const { user, logout } = useAuth();
@@ -18,6 +20,12 @@ function Layout() {
           <NavLink to="/incidents">Incidents</NavLink>
           <NavLink to="/runbooks">Runbooks</NavLink>
           <NavLink to="/send-alert">Send alert</NavLink>
+          {user.role === 'admin' && (
+            <>
+              <NavLink to="/api-keys">API keys</NavLink>
+              <NavLink to="/users">Users</NavLink>
+            </>
+          )}
         </nav>
         <span className="who">{user.name} ({user.role}) <button onClick={logout}>Log out</button></span>
       </header>
@@ -28,6 +36,7 @@ function Layout() {
 
 // Hiding routes is UX only; the API enforces auth and roles.
 const Guard = ({ children }) => (useAuth().user ? children : <Navigate to="/login" replace />);
+const AdminGuard = ({ children }) => (useAuth().user?.role === 'admin' ? children : <Navigate to="/" replace />);
 
 export default function App() {
   return (
@@ -40,6 +49,8 @@ export default function App() {
         <Route path="runbooks" element={<Runbooks />} />
         <Route path="runbooks/:id" element={<RunbookForm />} />
         <Route path="send-alert" element={<SendAlert />} />
+        <Route path="api-keys" element={<AdminGuard><ApiKeys /></AdminGuard>} />
+        <Route path="users" element={<AdminGuard><Users /></AdminGuard>} />
       </Route>
       <Route path="*" element={<main><h1>Page not found</h1><NavLink to="/">Back to the dashboard</NavLink></main>} />
     </Routes>
