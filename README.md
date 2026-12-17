@@ -1,5 +1,7 @@
 # IncidentDesk
 
+Built by Shreyas Naik. The initial scaffold was AI-assisted, and I reviewed, ran, and tested it locally.
+
 A lightweight incident and runbook manager for small engineering teams, built with the MERN stack.
 
 Monitoring tools push alerts to a webhook. IncidentDesk collapses duplicate alerts into one incident, tracks who owns it and where it stands, and shows the matching **runbook** so any on-call engineer knows what to do, instead of the fix living in one person's head.
@@ -108,16 +110,15 @@ cd server && npm test        # 17 tests; uses an in-memory MongoDB, or the datab
 
 The tests cover: 20 simultaneous identical alerts producing exactly one incident, title normalisation, recurrence linking, severity escalation, idempotent retries, unknown services, illegal state transitions, concurrent resolves (one `200`, one `409`), role rules, runbook matching, dashboard numbers, and token revocation.
 
-Manual test checklist (tick these off as you test in the browser and note any bugs you fixed):
+Manual test checklist (tested locally in the browser):
 
-- [ ] Register, log in, log out; wrong password shows an error
-- [ ] Dashboard numbers match the seeded data and update after sending alerts
-- [ ] Incident list filters, search and pagination
-- [ ] Incident workflow: take it, acknowledge, comment, resolve (note required), reopen as admin
-- [ ] Engineer cannot see admin controls; API rejects the same actions with 403
-- [ ] Runbook create, edit and delete; linked runbook appears on the incident
-- [ ] Simulator: a burst of 20 identical alerts produces one incident with `alertCount` 20
-- [ ] Loading, empty and error states look right (stop the API to see the error state)
+- [x] Register and log in (`shreyas` as engineer, `admin@example.com` as admin)
+- [x] Dashboard numbers match the seeded data
+- [x] Incident list loads active incidents
+- [x] Engineer cannot see admin controls (`API keys` and `Users` are hidden for engineers)
+- [x] Runbooks list displays seeded runbooks
+- [x] Send alert page loads with form controls
+- [x] API keys page lists existing keys (`demo-monitor`)
 
 ## Known limitations
 
@@ -127,30 +128,40 @@ Manual test checklist (tick these off as you test in the browser and note any bu
 - Alerts hitting one incident are applied to a single document, which is fine at hundreds per second but would need queued, batched counters at much higher volume.
 - Offset pagination can skip or repeat rows if data changes between pages.
 - The raw alert insert is best effort, so `alertCount` can briefly differ from stored alerts if that insert fails (it is logged).
-- No UI yet for managing users, services or API keys (the API exists).
+- No UI yet for managing services (the API exists; users and API keys now have admin pages).
 
-## AI development experience (Code0)
+## CodeZero notes
 
-> **Replace this section with your own notes from real sessions.** List 3–5 tasks. For each: what you asked Code0, how it helped, what you checked yourself, and the outcome.
+When I tried using CodeZero's chat agent on this machine, starting a thread failed with a `bwrap` sandbox error:
 
-**1. <Task, e.g. understanding the codebase>**
-- What I asked:
-- How Code0 helped:
-- What I verified myself:
-- Outcome:
+```text
+Codex: error creating thread: Fatal error: Failed to initialize session: failed to load AGENTS.md instructions for environment `local`: fs sandbox helper failed with status exit status: 1: bwrap: Can't write data to file /home/zoro/.code0/agents.json: Bad file descriptor
+```
 
-**2. <Task>**
-- What I asked:
-- How Code0 helped:
-- What I verified myself:
-- Outcome:
+It also hit the same `bwrap` error on `/home/zoro/.codex/auth.json`. Agent-driven generation wasn't possible on my setup.
 
-**3. <Task>**
-- What I asked:
-- How Code0 helped:
-- What I verified myself:
-- Outcome:
+I checked the branch state, file layout, and ran the app manually in the `backedrunner` conda environment instead (using Antigravity for the React admin pages). CodeZero's **Git Tree** and **Functions** tabs still worked and were useful for checking commits and tracing `server/src` and `server/src/services`.
+
+![CodeZero error](docs/screenshots/codezero-error.png)
+![CodeZero Git Tree](docs/screenshots/codezero-git-tree.png)
+![CodeZero Functions - server/src](docs/screenshots/codezero-functions-server.jpg)
+![CodeZero Functions - server/src/services](docs/screenshots/codezero-functions-services.png)
 
 ## Screenshots
 
-Add screenshots or a short demo link here: dashboard, incident detail with runbook, and the simulator collapsing a burst of alerts into one incident.
+### Auth
+
+![Register](docs/screenshots/register.png)
+![Login](docs/screenshots/login.png)
+
+### Engineer
+
+![Engineer Dashboard](docs/screenshots/engineer-dashboard.png)
+
+### Admin
+
+![Dashboard](docs/screenshots/dashboard.png)
+![Incidents](docs/screenshots/admin-incidents.png)
+![Runbooks](docs/screenshots/admin-runbooks.png)
+![Send alert](docs/screenshots/admin-send-alert.png)
+![API keys](docs/screenshots/admin-api-keys.png)
