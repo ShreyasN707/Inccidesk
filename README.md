@@ -130,6 +130,12 @@ Manual test checklist (tested locally in the browser):
 - The raw alert insert is best effort, so `alertCount` can briefly differ from stored alerts if that insert fails (it is logged).
 - No UI yet for managing services (the API exists; users and API keys now have admin pages).
 
+## Future improvements
+
+- **Services management page**: The `GET/PATCH /services` endpoints are already built on the backend (including auto-registering unknown incoming services as `unmapped`), so the next step is wiring up an admin UI to rename, categorize, and clean up services without touching the database. Ran out of time to finish this frontend page before wrapping up.
+- **User reactivation**: Deactivated users are currently hidden in the Users table; adding an inactive filter and a reactivate toggle would round out user management.
+- **Alert notifications**: Sending P1/P2 alerts to Slack or email when an incident opens or escalates.
+
 ## CodeZero notes
 
 When I tried using CodeZero's chat agent on this machine, starting a thread failed with a `bwrap` sandbox error:
